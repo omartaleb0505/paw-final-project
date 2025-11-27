@@ -1,0 +1,2088 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS - Neo-Futuristic Attendance Portal</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0f1f;
+            min-height: 100%;
+            width: 100%;
+            padding: 0;
+            color: #e0e7ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particle Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(138, 43, 226, 0.04) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 0, 255, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Animated streaks */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(0, 255, 255, 0.02) 49%, rgba(0, 255, 255, 0.02) 51%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(138, 43, 226, 0.02) 49%, rgba(138, 43, 226, 0.02) 51%, transparent 52%);
+            background-size: 100px 100px;
+            pointer-events: none;
+            z-index: 1;
+            animation: streakMove 20s linear infinite;
+        }
+
+        @keyframes streakMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header - Asymmetric Design */
+        .neo-header {
+            background: linear-gradient(135deg, 
+                rgba(10, 15, 31, 0.95) 0%, 
+                rgba(20, 25, 45, 0.9) 50%, 
+                rgba(30, 35, 60, 0.85) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 24px 24px 8px 24px;
+            padding: 30px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 60px rgba(0, 255, 255, 0.1);
+        }
+
+        .neo-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.3) 0%, transparent 70%);
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        .neo-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 255, 255, 0.6) 30%, 
+                rgba(138, 43, 226, 0.6) 70%, 
+                transparent 100%);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-branding h1 {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #00ffff 0%, #8a2be2 50%, #ff00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .header-branding p {
+            font-size: 13px;
+            color: rgba(0, 255, 255, 0.7);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-branding .tagline {
+            font-size: 11px;
+            color: rgba(138, 43, 226, 0.8);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 15px 25px;
+            border-radius: 12px 12px 12px 0;
+            position: relative;
+        }
+
+        .user-badge::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 8px;
+            height: 8px;
+            background: #00ffff;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .user-info-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 4px;
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #00ffff;
+            margin-bottom: 2px;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: rgba(138, 43, 226, 0.9);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .neo-logout-btn {
+            background: linear-gradient(135deg, rgba(255, 0, 100, 0.2) 0%, rgba(138, 43, 226, 0.2) 100%);
+            border: 1px solid rgba(255, 0, 100, 0.4);
+            color: #ff0064;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .neo-logout-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 0, 100, 0.3) 0%, rgba(138, 43, 226, 0.3) 100%);
+            box-shadow: 0 0 20px rgba(255, 0, 100, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Hexagon Decorative Element */
+        .hex-corner {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.3;
+        }
+
+        .hex-corner::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.3) 0%, rgba(138, 43, 226, 0.3) 100%);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        /* Role Selector Card */
+        .neo-card {
+            background: linear-gradient(135deg, 
+                rgba(15, 20, 35, 0.9) 0%, 
+                rgba(20, 25, 45, 0.85) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 16px 16px 4px 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .neo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 255, 255, 0.5) 50%, 
+                transparent 100%);
+        }
+
+        .neo-card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #00ffff;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+        }
+
+        .neo-card h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #00ffff 0%, #8a2be2 100%);
+        }
+
+        /* Navigation Tabs - Diagonal Style */
+        .neo-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .neo-tab {
+            background: linear-gradient(135deg, rgba(20, 25, 45, 0.6) 0%, rgba(30, 35, 60, 0.6) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 14px 28px;
+            border-radius: 8px 8px 0 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            position: relative;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+        }
+
+        .neo-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 8px 8px 0;
+            border-color: transparent #0a0f1f transparent transparent;
+            transition: all 0.3s;
+        }
+
+        .neo-tab:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+            border-color: rgba(0, 255, 255, 0.4);
+            color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .neo-tab.active {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2) 0%, rgba(138, 43, 226, 0.2) 100%);
+            border-color: #00ffff;
+            color: #00ffff;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Asymmetric Session/Course Cards */
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .session-card {
+            background: linear-gradient(135deg, 
+                rgba(15, 20, 40, 0.8) 0%, 
+                rgba(25, 30, 50, 0.7) 100%);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px 20px 4px 20px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .session-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.3) 0%, rgba(138, 43, 226, 0.3) 100%);
+            border-radius: 20px 20px 4px 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .session-card:hover::before {
+            opacity: 1;
+        }
+
+        .session-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .session-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.2) 0%, transparent 70%);
+            filter: blur(20px);
+        }
+
+        .session-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2) 0%, rgba(138, 43, 226, 0.2) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            border-radius: 12px 12px 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .session-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00ffff;
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .session-meta {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .session-action {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.15) 0%, rgba(138, 43, 226, 0.15) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            color: #00ffff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .session-action:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.25) 0%, rgba(138, 43, 226, 0.25) 100%);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Floating Glass Table */
+        .glass-table-container {
+            background: linear-gradient(135deg, 
+                rgba(10, 15, 30, 0.6) 0%, 
+                rgba(20, 25, 45, 0.5) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 2px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .glass-table thead {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+        }
+
+        .glass-table th {
+            padding: 18px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .glass-table th::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 25%;
+            height: 50%;
+            width: 1px;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 255, 255, 0.3) 50%, transparent 100%);
+        }
+
+        .glass-table th:last-child::after {
+            display: none;
+        }
+
+        .glass-table td {
+            padding: 16px 18px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+            font-weight: 600;
+        }
+
+        .glass-table tbody tr {
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .glass-table tbody tr::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, #00ffff 0%, #8a2be2 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .glass-table tbody tr:hover {
+            background: linear-gradient(90deg, 
+                rgba(0, 255, 255, 0.05) 0%, 
+                rgba(138, 43, 226, 0.05) 50%, 
+                transparent 100%);
+        }
+
+        .glass-table tbody tr:hover::before {
+            opacity: 1;
+        }
+
+        /* Holographic Status Badges */
+        .holo-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .holo-badge::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 30%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 70%);
+            animation: holoShine 3s linear infinite;
+        }
+
+        @keyframes holoShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .holo-present {
+            background: linear-gradient(135deg, rgba(0, 255, 150, 0.2) 0%, rgba(0, 200, 100, 0.2) 100%);
+            border: 1px solid rgba(0, 255, 150, 0.5);
+            color: #00ff96;
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.2);
+        }
+
+        .holo-absent {
+            background: linear-gradient(135deg, rgba(255, 0, 100, 0.2) 0%, rgba(200, 0, 80, 0.2) 100%);
+            border: 1px solid rgba(255, 0, 100, 0.5);
+            color: #ff0064;
+            box-shadow: 0 0 15px rgba(255, 0, 100, 0.2);
+        }
+
+        .holo-late {
+            background: linear-gradient(135deg, rgba(255, 150, 0, 0.2) 0%, rgba(255, 100, 0, 0.2) 100%);
+            border: 1px solid rgba(255, 150, 0, 0.5);
+            color: #ff9600;
+            box-shadow: 0 0 15px rgba(255, 150, 0, 0.2);
+        }
+
+        .holo-justified {
+            background: linear-gradient(135deg, rgba(0, 150, 255, 0.2) 0%, rgba(0, 100, 200, 0.2) 100%);
+            border: 1px solid rgba(0, 150, 255, 0.5);
+            color: #0096ff;
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.2);
+        }
+
+        /* Student Attendance Grid */
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .student-holo-card {
+            background: linear-gradient(135deg, 
+                rgba(15, 20, 40, 0.7) 0%, 
+                rgba(25, 30, 50, 0.6) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px 12px 0 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .student-holo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(138, 43, 226, 0.6) 50%, 
+                transparent 100%);
+        }
+
+        .student-holo-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #e0e7ff;
+            margin-bottom: 4px;
+        }
+
+        .student-id {
+            font-size: 11px;
+            color: rgba(0, 255, 255, 0.6);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .attendance-toggles {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(15, 20, 40, 0.8);
+        }
+
+        .toggle-present {
+            border-color: rgba(0, 255, 150, 0.3);
+            color: rgba(0, 255, 150, 0.6);
+        }
+
+        .toggle-present:hover,
+        .toggle-present.selected {
+            background: linear-gradient(135deg, rgba(0, 255, 150, 0.2) 0%, rgba(0, 200, 100, 0.2) 100%);
+            border-color: #00ff96;
+            color: #00ff96;
+            box-shadow: 0 0 20px rgba(0, 255, 150, 0.3);
+        }
+
+        .toggle-absent {
+            border-color: rgba(255, 0, 100, 0.3);
+            color: rgba(255, 0, 100, 0.6);
+        }
+
+        .toggle-absent:hover,
+        .toggle-absent.selected {
+            background: linear-gradient(135deg, rgba(255, 0, 100, 0.2) 0%, rgba(200, 0, 80, 0.2) 100%);
+            border-color: #ff0064;
+            color: #ff0064;
+            box-shadow: 0 0 20px rgba(255, 0, 100, 0.3);
+        }
+
+        .toggle-late {
+            border-color: rgba(255, 150, 0, 0.3);
+            color: rgba(255, 150, 0, 0.6);
+        }
+
+        .toggle-late:hover,
+        .toggle-late.selected {
+            background: linear-gradient(135deg, rgba(255, 150, 0, 0.2) 0%, rgba(255, 100, 0, 0.2) 100%);
+            border-color: #ff9600;
+            color: #ff9600;
+            box-shadow: 0 0 20px rgba(255, 150, 0, 0.3);
+        }
+
+        /* Holographic Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .holo-stat {
+            background: linear-gradient(135deg, 
+                rgba(0, 255, 255, 0.1) 0%, 
+                rgba(138, 43, 226, 0.1) 50%,
+                rgba(255, 0, 255, 0.1) 100%);
+            border: 1px solid;
+            border-radius: 16px 16px 0 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .holo-stat::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: statGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes statGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .holo-stat.cyan {
+            border-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .holo-stat.violet {
+            border-color: rgba(138, 43, 226, 0.5);
+        }
+
+        .holo-stat.magenta {
+            border-color: rgba(255, 0, 255, 0.5);
+        }
+
+        .holo-stat.green {
+            border-color: rgba(0, 255, 150, 0.5);
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .holo-stat.cyan .stat-value {
+            color: #00ffff;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .holo-stat.violet .stat-value {
+            color: #8a2be2;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .holo-stat.magenta .stat-value {
+            color: #ff00ff;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .holo-stat.green .stat-value {
+            color: #00ff96;
+            text-shadow: 0 0 20px rgba(0, 255, 150, 0.5);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.6);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Neo Buttons */
+        .neo-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.15) 0%, rgba(138, 43, 226, 0.15) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            color: #00ffff;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neo-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .neo-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .neo-btn:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .neo-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .neo-btn-secondary {
+            background: linear-gradient(135deg, rgba(100, 100, 120, 0.15) 0%, rgba(80, 80, 100, 0.15) 100%);
+            border: 1px solid rgba(150, 150, 170, 0.3);
+            color: rgba(200, 200, 220, 0.8);
+        }
+
+        .neo-btn-secondary:hover {
+            border-color: rgba(150, 150, 170, 0.5);
+            box-shadow: 0 0 20px rgba(150, 150, 170, 0.2);
+        }
+
+        /* Form Elements */
+        .neo-form-group {
+            margin-bottom: 20px;
+        }
+
+        .neo-form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(0, 255, 255, 0.8);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .neo-input,
+        .neo-select,
+        .neo-textarea {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(15, 20, 40, 0.6) 0%, rgba(20, 25, 45, 0.6) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 14px;
+            color: #e0e7ff;
+            font-family: 'Inter Tight', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .neo-input:focus,
+        .neo-select:focus,
+        .neo-textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            background: linear-gradient(135deg, rgba(15, 20, 40, 0.8) 0%, rgba(20, 25, 45, 0.8) 100%);
+        }
+
+        .neo-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* File Upload Zone */
+        .neo-upload-zone {
+            border: 2px dashed rgba(138, 43, 226, 0.4);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, rgba(15, 20, 40, 0.4) 0%, rgba(25, 30, 50, 0.4) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neo-upload-zone::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.3) 0%, rgba(138, 43, 226, 0.3) 100%);
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .neo-upload-zone:hover::before {
+            opacity: 1;
+        }
+
+        .neo-upload-zone:hover {
+            border-color: rgba(138, 43, 226, 0.6);
+            transform: scale(1.02);
+        }
+
+        .neo-upload-zone input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: rgba(138, 43, 226, 0.9);
+            margin-bottom: 8px;
+        }
+
+        .upload-subtext {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Action Buttons in Tables */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 14px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-edit {
+            background: rgba(0, 150, 255, 0.1);
+            border-color: rgba(0, 150, 255, 0.4);
+            color: #0096ff;
+        }
+
+        .action-edit:hover {
+            background: rgba(0, 150, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.3);
+        }
+
+        .action-delete {
+            background: rgba(255, 0, 100, 0.1);
+            border-color: rgba(255, 0, 100, 0.4);
+            color: #ff0064;
+        }
+
+        .action-delete:hover {
+            background: rgba(255, 0, 100, 0.2);
+            box-shadow: 0 0 15px rgba(255, 0, 100, 0.3);
+        }
+
+        .action-justify {
+            background: rgba(0, 255, 150, 0.1);
+            border-color: rgba(0, 255, 150, 0.4);
+            color: #00ff96;
+        }
+
+        .action-justify:hover {
+            background: rgba(0, 255, 150, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.3);
+        }
+
+        /* Messages */
+        .neo-message {
+            padding: 16px 24px;
+            border-radius: 12px 12px 0 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neo-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 100%);
+        }
+
+        .message-success {
+            background: linear-gradient(135deg, rgba(0, 255, 150, 0.15) 0%, rgba(0, 200, 100, 0.1) 100%);
+            border-left-color: #00ff96;
+            color: #00ff96;
+        }
+
+        .message-error {
+            background: linear-gradient(135deg, rgba(255, 0, 100, 0.15) 0%, rgba(200, 0, 80, 0.1) 100%);
+            border-left-color: #ff0064;
+            color: #ff0064;
+        }
+
+        .message-info {
+            background: linear-gradient(135deg, rgba(0, 150, 255, 0.15) 0%, rgba(0, 100, 200, 0.1) 100%);
+            border-left-color: #0096ff;
+            color: #0096ff;
+        }
+
+        /* Chart Placeholder */
+        .chart-holo {
+            background: linear-gradient(135deg, 
+                rgba(10, 15, 30, 0.6) 0%, 
+                rgba(20, 25, 45, 0.5) 100%);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 60px;
+            text-align: center;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-holo::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.2) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            filter: blur(40px);
+        }
+
+        .chart-placeholder {
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(0, 255, 255, 0.6);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chart-subtext {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Geometric Accent */
+        .triangle-accent {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .triangle-top-right {
+            top: 0;
+            right: 0;
+            border-width: 0 40px 40px 0;
+            border-color: transparent rgba(0, 255, 255, 0.1) transparent transparent;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px 15px;
+            }
+
+            .neo-header {
+                padding: 20px;
+            }
+
+            .header-branding h1 {
+                font-size: 28px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .neo-nav {
+                flex-direction: column;
+            }
+
+            .session-grid,
+            .student-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .glass-table-container {
+                overflow-x: auto;
+            }
+
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="main-container"><!-- Neo Header -->
+   <div class="neo-header">
+    <div class="header-top">
+     <div class="header-branding">
+      <h1 id="system-title">NEXUS PORTAL</h1>
+      <p id="university-name">QUANTUM UNIVERSITY</p>
+      <div class="tagline" id="portal-tagline">
+       Advanced Learning Infrastructure
+      </div>
+     </div>
+     <div class="user-badge">
+      <div class="user-info-text">
+       Authorized User
+      </div>
+      <div class="user-name" id="user-name">
+       SYSTEM
+      </div>
+      <div class="user-role" id="user-role">
+       Select Role
+      </div><button class="neo-logout-btn" id="logout-btn">Logout</button>
+     </div>
+    </div>
+    <div class="hex-corner"></div>
+   </div><!-- Role Selection -->
+   <div class="neo-card" id="role-selector">
+    <h2>Access Control</h2>
+    <div class="neo-form-group"><label for="role-select">Select User Role</label> <select id="role-select" class="neo-select"> <option value="">-- Select Role --</option> <option value="professor">Professor Interface</option> <option value="student">Student Interface</option> <option value="admin">Administrator Interface</option> </select>
+    </div>
+   </div><!-- PROFESSOR SECTION -->
+   <div id="professor-section" class="hidden">
+    <div class="neo-nav"><button class="neo-tab active" data-page="prof-home">Sessions</button> <button class="neo-tab" data-page="prof-mark">Mark Attendance</button> <button class="neo-tab" data-page="prof-summary">Summary</button>
+    </div><!-- Professor Home -->
+    <div id="prof-home" class="page-content">
+     <div class="neo-card">
+      <h2>Active Sessions</h2>
+      <div class="session-grid">
+       <div class="session-card" data-session="1">
+        <div class="session-icon">
+         🔷
+        </div>
+        <div class="session-title">
+         Advanced Web Programming
+        </div>
+        <div class="session-meta">
+         GROUP: L3-A<br>
+          DATE: 28.11.2024 | 10:00<br>
+          STATUS: Active
+        </div><button class="session-action">Open Session</button>
+       </div>
+       <div class="session-card" data-session="2">
+        <div class="session-icon">
+         🔶
+        </div>
+        <div class="session-title">
+         Database Management
+        </div>
+        <div class="session-meta">
+         GROUP: M1-A<br>
+          DATE: 29.11.2024 | 14:00<br>
+          STATUS: Scheduled
+        </div><button class="session-action">Open Session</button>
+       </div>
+       <div class="session-card" data-session="3">
+        <div class="session-icon">
+         🔸
+        </div>
+        <div class="session-title">
+         Software Engineering
+        </div>
+        <div class="session-meta">
+         GROUP: L3-B<br>
+          DATE: 30.11.2024 | 08:00<br>
+          STATUS: Scheduled
+        </div><button class="session-action">Open Session</button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Professor Mark Attendance -->
+    <div id="prof-mark" class="page-content hidden">
+     <div class="neo-card">
+      <h2>Attendance Matrix</h2>
+      <div style="color: rgba(0, 255, 255, 0.7); margin-bottom: 25px; font-size: 13px; font-weight: 600;">
+       SESSION: Advanced Web Programming | GROUP: L3-A | DATE: 28.11.2024
+      </div>
+      <div class="student-grid">
+       <div class="student-holo-card">
+        <h4>Ahmed Benali</h4>
+        <div class="student-id">
+         ID: 20210001
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="1" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="1" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="1" data-status="late">⏱</button>
+        </div>
+       </div>
+       <div class="student-holo-card">
+        <h4>Fatima Zahra</h4>
+        <div class="student-id">
+         ID: 20210002
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="2" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="2" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="2" data-status="late">⏱</button>
+        </div>
+       </div>
+       <div class="student-holo-card">
+        <h4>Mohamed Kader</h4>
+        <div class="student-id">
+         ID: 20210003
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="3" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="3" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="3" data-status="late">⏱</button>
+        </div>
+       </div>
+       <div class="student-holo-card">
+        <h4>Amina Messaoudi</h4>
+        <div class="student-id">
+         ID: 20210004
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="4" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="4" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="4" data-status="late">⏱</button>
+        </div>
+       </div>
+       <div class="student-holo-card">
+        <h4>Yacine Ouardi</h4>
+        <div class="student-id">
+         ID: 20210005
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="5" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="5" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="5" data-status="late">⏱</button>
+        </div>
+       </div>
+       <div class="student-holo-card">
+        <h4>Sarah Belkacem</h4>
+        <div class="student-id">
+         ID: 20210006
+        </div>
+        <div class="attendance-toggles"><button class="toggle-btn toggle-present" data-student="6" data-status="present">✓</button> <button class="toggle-btn toggle-absent" data-student="6" data-status="absent">✗</button> <button class="toggle-btn toggle-late" data-student="6" data-status="late">⏱</button>
+        </div>
+       </div>
+      </div><button class="neo-btn" id="save-attendance"><span>Save Attendance Matrix</span></button>
+     </div>
+    </div><!-- Professor Summary -->
+    <div id="prof-summary" class="page-content hidden">
+     <div class="neo-card">
+      <h2>Attendance Analytics</h2>
+      <div class="neo-form-group"><label for="summary-course">Select Course</label> <select id="summary-course" class="neo-select"> <option>Advanced Web Programming</option> <option>Database Management</option> <option>Software Engineering</option> </select>
+      </div>
+      <div class="neo-form-group"><label for="summary-group">Select Group</label> <select id="summary-group" class="neo-select"> <option>L3 - Group A</option> <option>L3 - Group B</option> <option>M1 - Group A</option> </select>
+      </div>
+      <div class="glass-table-container">
+       <table class="glass-table">
+        <thead>
+         <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Total</th>
+          <th>Present</th>
+          <th>Absent</th>
+          <th>Late</th>
+          <th>Rate %</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>20210001</td>
+          <td>Ahmed Benali</td>
+          <td>12</td>
+          <td>10</td>
+          <td>1</td>
+          <td>1</td>
+          <td style="color: #00ff96; font-weight: 800;">83.3%</td>
+         </tr>
+         <tr>
+          <td>20210002</td>
+          <td>Fatima Zahra</td>
+          <td>12</td>
+          <td>11</td>
+          <td>1</td>
+          <td>0</td>
+          <td style="color: #00ff96; font-weight: 800;">91.7%</td>
+         </tr>
+         <tr>
+          <td>20210003</td>
+          <td>Mohamed Kader</td>
+          <td>12</td>
+          <td>9</td>
+          <td>2</td>
+          <td>1</td>
+          <td style="color: #ff9600; font-weight: 800;">75.0%</td>
+         </tr>
+         <tr>
+          <td>20210004</td>
+          <td>Amina Messaoudi</td>
+          <td>12</td>
+          <td>12</td>
+          <td>0</td>
+          <td>0</td>
+          <td style="color: #00ffff; font-weight: 800;">100.0%</td>
+         </tr>
+         <tr>
+          <td>20210005</td>
+          <td>Yacine Ouardi</td>
+          <td>12</td>
+          <td>8</td>
+          <td>3</td>
+          <td>1</td>
+          <td style="color: #ff0064; font-weight: 800;">66.7%</td>
+         </tr>
+        </tbody>
+       </table>
+      </div><button class="neo-btn" id="export-summary"><span>Export Analytics Report</span></button>
+     </div>
+    </div>
+   </div><!-- STUDENT SECTION -->
+   <div id="student-section" class="hidden">
+    <div class="neo-nav"><button class="neo-tab active" data-page="student-home">My Courses</button> <button class="neo-tab" data-page="student-attendance">Attendance Details</button>
+    </div><!-- Student Home -->
+    <div id="student-home" class="page-content">
+     <div class="neo-card">
+      <h2>Enrolled Courses</h2>
+      <div class="session-grid">
+       <div class="session-card" data-course="1">
+        <div class="session-icon">
+         🔷
+        </div>
+        <div class="session-title">
+         Advanced Web Programming
+        </div>
+        <div class="session-meta">
+         PROFESSOR: Dr. Mohamed Boutaba<br>
+          GROUP: L3-A<br>
+          ATTENDANCE: 85%
+        </div><button class="session-action">View Details</button>
+       </div>
+       <div class="session-card" data-course="2">
+        <div class="session-icon">
+         🔶
+        </div>
+        <div class="session-title">
+         Database Management
+        </div>
+        <div class="session-meta">
+         PROFESSOR: Dr. Sarah Ahmed<br>
+          GROUP: L3-A<br>
+          ATTENDANCE: 91%
+        </div><button class="session-action">View Details</button>
+       </div>
+       <div class="session-card" data-course="3">
+        <div class="session-icon">
+         🔸
+        </div>
+        <div class="session-title">
+         Software Engineering
+        </div>
+        <div class="session-meta">
+         PROFESSOR: Dr. Karim Bensaid<br>
+          GROUP: L3-A<br>
+          ATTENDANCE: 88%
+        </div><button class="session-action">View Details</button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Student Attendance Details -->
+    <div id="student-attendance" class="page-content hidden">
+     <div class="neo-card">
+      <h2>Attendance Overview</h2>
+      <div style="color: rgba(0, 255, 255, 0.7); margin-bottom: 25px; font-size: 13px; font-weight: 600;">
+       COURSE: Advanced Web Programming
+      </div>
+      <div class="stats-grid">
+       <div class="holo-stat cyan">
+        <div class="stat-value">
+         85%
+        </div>
+        <div class="stat-label">
+         Attendance Rate
+        </div>
+       </div>
+       <div class="holo-stat violet">
+        <div class="stat-value">
+         10/12
+        </div>
+        <div class="stat-label">
+         Sessions Attended
+        </div>
+       </div>
+       <div class="holo-stat magenta">
+        <div class="stat-value">
+         1
+        </div>
+        <div class="stat-label">
+         Late Arrivals
+        </div>
+       </div>
+       <div class="holo-stat green">
+        <div class="stat-value">
+         1
+        </div>
+        <div class="stat-label">
+         Absences
+        </div>
+       </div>
+      </div>
+      <h2 style="margin-top: 30px;">Session History</h2>
+      <div class="glass-table-container">
+       <table class="glass-table">
+        <thead>
+         <tr>
+          <th>Date</th>
+          <th>Session</th>
+          <th>Status</th>
+          <th>Action</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>28.11.2024</td>
+          <td>Lecture 1</td>
+          <td><span class="holo-badge holo-present">Present</span></td>
+          <td>—</td>
+         </tr>
+         <tr>
+          <td>21.11.2024</td>
+          <td>Lecture 2</td>
+          <td><span class="holo-badge holo-absent">Absent</span></td>
+          <td><button class="action-btn action-justify justify-btn" data-session="2">Justify</button></td>
+         </tr>
+         <tr>
+          <td>14.11.2024</td>
+          <td>Lecture 3</td>
+          <td><span class="holo-badge holo-late">Late</span></td>
+          <td>—</td>
+         </tr>
+         <tr>
+          <td>07.11.2024</td>
+          <td>Lecture 4</td>
+          <td><span class="holo-badge holo-present">Present</span></td>
+          <td>—</td>
+         </tr>
+         <tr>
+          <td>31.10.2024</td>
+          <td>Lecture 5</td>
+          <td><span class="holo-badge holo-present">Present</span></td>
+          <td>—</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div><!-- Justification Form -->
+     <div class="neo-card hidden" id="justification-form">
+      <h2>Submit Justification</h2>
+      <div class="neo-form-group"><label for="justify-reason">Absence Reason</label> <textarea id="justify-reason" class="neo-textarea" placeholder="Provide detailed explanation for your absence..."></textarea>
+      </div>
+      <div class="neo-form-group"><label for="justify-file">Supporting Document</label>
+       <div class="neo-upload-zone" id="file-upload-area"><input type="file" id="justify-file" accept=".pdf,.jpg,.jpeg,.png">
+        <div class="upload-icon">
+         📄
+        </div>
+        <div class="upload-text">
+         Click to Upload Document
+        </div>
+        <div class="upload-subtext">
+         PDF, JPG, PNG (Max 5MB)
+        </div>
+       </div>
+      </div><button class="neo-btn" id="submit-justification"><span>Submit Justification</span></button> <button class="neo-btn neo-btn-secondary" id="cancel-justification"><span>Cancel</span></button>
+     </div>
+    </div>
+   </div><!-- ADMIN SECTION -->
+   <div id="admin-section" class="hidden">
+    <div class="neo-nav"><button class="neo-tab active" data-page="admin-home">Dashboard</button> <button class="neo-tab" data-page="admin-stats">Statistics</button> <button class="neo-tab" data-page="admin-students">Student Management</button>
+    </div><!-- Admin Home -->
+    <div id="admin-home" class="page-content">
+     <div class="neo-card">
+      <h2>System Overview</h2>
+      <div class="stats-grid">
+       <div class="holo-stat cyan">
+        <div class="stat-value">
+         1,247
+        </div>
+        <div class="stat-label">
+         Total Students
+        </div>
+       </div>
+       <div class="holo-stat violet">
+        <div class="stat-value">
+         89
+        </div>
+        <div class="stat-label">
+         Active Professors
+        </div>
+       </div>
+       <div class="holo-stat magenta">
+        <div class="stat-value">
+         156
+        </div>
+        <div class="stat-label">
+         Active Courses
+        </div>
+       </div>
+       <div class="holo-stat green">
+        <div class="stat-value">
+         87.5%
+        </div>
+        <div class="stat-label">
+         Avg Attendance
+        </div>
+       </div>
+      </div>
+      <h2 style="margin-top: 30px;">Recent Activity</h2>
+      <div class="session-grid">
+       <div class="session-card">
+        <div class="session-icon">
+         ⚡
+        </div>
+        <div class="session-title">
+         New Justification Request
+        </div>
+        <div class="session-meta">
+         STUDENT: Ahmed Benali<br>
+          COURSE: Advanced Web Programming<br>
+          STATUS: Pending Review
+        </div><button class="session-action">Review Request</button>
+       </div>
+       <div class="session-card">
+        <div class="session-icon">
+         ✓
+        </div>
+        <div class="session-title">
+         Session Completed
+        </div>
+        <div class="session-meta">
+         COURSE: Database Management<br>
+          GROUP: M1-A<br>
+          ATTENDANCE: 92%
+        </div><button class="session-action">View Report</button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Admin Statistics -->
+    <div id="admin-stats" class="page-content hidden">
+     <div class="neo-card">
+      <h2>Statistical Analysis</h2>
+      <div class="neo-form-group"><label for="stats-period">Analysis Period</label> <select id="stats-period" class="neo-select"> <option>This Week</option> <option>This Month</option> <option>This Semester</option> <option>This Year</option> </select>
+      </div>
+      <div class="stats-grid">
+       <div class="holo-stat cyan">
+        <div class="stat-value">
+         2,345
+        </div>
+        <div class="stat-label">
+         Total Sessions
+        </div>
+       </div>
+       <div class="holo-stat violet">
+        <div class="stat-value">
+         88.2%
+        </div>
+        <div class="stat-label">
+         Avg Attendance
+        </div>
+       </div>
+       <div class="holo-stat magenta">
+        <div class="stat-value">
+         156
+        </div>
+        <div class="stat-label">
+         Pending Justifications
+        </div>
+       </div>
+       <div class="holo-stat green">
+        <div class="stat-value">
+         92
+        </div>
+        <div class="stat-label">
+         At-Risk Students
+        </div>
+       </div>
+      </div>
+      <h2 style="margin-top: 30px;">Attendance Trends</h2>
+      <div class="chart-holo">
+       <div class="chart-placeholder">
+        📊 HOLOGRAPHIC VISUALIZATION
+       </div>
+       <div class="chart-subtext">
+        Advanced chart visualization powered by Chart.js integration<br>
+         Real-time attendance analytics and predictive modeling
+       </div>
+      </div>
+      <h2 style="margin-top: 30px;">Department Performance</h2>
+      <div class="glass-table-container">
+       <table class="glass-table">
+        <thead>
+         <tr>
+          <th>Department</th>
+          <th>Total Students</th>
+          <th>Avg Attendance</th>
+          <th>Trend</th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>Computer Science</td>
+          <td>456</td>
+          <td>89.5%</td>
+          <td style="color: #00ff96; font-weight: 800;">↑ 2.3%</td>
+         </tr>
+         <tr>
+          <td>Mathematics</td>
+          <td>312</td>
+          <td>91.2%</td>
+          <td style="color: #00ff96; font-weight: 800;">↑ 1.8%</td>
+         </tr>
+         <tr>
+          <td>Physics</td>
+          <td>289</td>
+          <td>85.7%</td>
+          <td style="color: #ff0064; font-weight: 800;">↓ 0.9%</td>
+         </tr>
+         <tr>
+          <td>Engineering</td>
+          <td>190</td>
+          <td>87.3%</td>
+          <td style="color: #00ff96; font-weight: 800;">↑ 3.1%</td>
+         </tr>
+        </tbody>
+       </table>
+      </div><button class="neo-btn" id="export-stats"><span>Export Statistical Report</span></button>
+     </div>
+    </div><!-- Admin Student Management -->
+    <div id="admin-students" class="page-content hidden">
+     <div class="neo-card">
+      <h2>Student Data Import</h2>
+      <div class="neo-form-group"><label for="import-file">Import From Progres (Excel Format)</label>
+       <div class="neo-upload-zone" id="import-upload-area"><input type="file" id="import-file" accept=".xlsx,.xls">
+        <div class="upload-icon">
+         📊
+        </div>
+        <div class="upload-text">
+         Upload Excel File
+        </div>
+        <div class="upload-subtext">
+         Compatible with Progres export format (.xlsx, .xls)
+        </div>
+       </div>
+      </div><button class="neo-btn" id="import-students"><span>Import Student Data</span></button> <button class="neo-btn neo-btn-secondary" id="add-student-btn"><span>Add Single Student</span></button>
+     </div><!-- Add Student Form -->
+     <div class="neo-card hidden" id="add-student-form">
+      <h2>New Student Registration</h2>
+      <div class="neo-form-group"><label for="student-id">Student ID</label> <input type="text" id="student-id" class="neo-input" placeholder="e.g., 20210001">
+      </div>
+      <div class="neo-form-group"><label for="student-name">Full Name</label> <input type="text" id="student-name" class="neo-input" placeholder="e.g., Ahmed Benali">
+      </div>
+      <div class="neo-form-group"><label for="student-email">Email Address</label> <input type="email" id="student-email" class="neo-input" placeholder="e.g., ahmed.benali@univ.dz">
+      </div>
+      <div class="neo-form-group"><label for="student-group">Group Assignment</label> <select id="student-group" class="neo-select"> <option>L3 - Group A</option> <option>L3 - Group B</option> <option>M1 - Group A</option> <option>M1 - Group B</option> </select>
+      </div><button class="neo-btn" id="save-new-student"><span>Register Student</span></button> <button class="neo-btn neo-btn-secondary" id="cancel-add-student"><span>Cancel</span></button>
+     </div>
+     <div class="neo-card">
+      <h2>Student Database</h2>
+      <div class="neo-form-group"><label for="filter-group">Filter by Group</label> <select id="filter-group" class="neo-select"> <option value="">All Groups</option> <option>L3 - Group A</option> <option>L3 - Group B</option> <option>M1 - Group A</option> </select>
+      </div>
+      <div class="glass-table-container">
+       <table class="glass-table">
+        <thead>
+         <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Group</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="students-table-body">
+         <tr>
+          <td>20210001</td>
+          <td>Ahmed Benali</td>
+          <td>ahmed.benali@univ.dz</td>
+          <td>L3 - Group A</td>
+          <td>
+           <div class="action-btns"><button class="action-btn action-edit edit-student" data-id="20210001">Edit</button> <button class="action-btn action-delete delete-student" data-id="20210001">Remove</button>
+           </div></td>
+         </tr>
+         <tr>
+          <td>20210002</td>
+          <td>Fatima Zahra</td>
+          <td>fatima.zahra@univ.dz</td>
+          <td>L3 - Group A</td>
+          <td>
+           <div class="action-btns"><button class="action-btn action-edit edit-student" data-id="20210002">Edit</button> <button class="action-btn action-delete delete-student" data-id="20210002">Remove</button>
+           </div></td>
+         </tr>
+         <tr>
+          <td>20210003</td>
+          <td>Mohamed Kader</td>
+          <td>mohamed.kader@univ.dz</td>
+          <td>L3 - Group B</td>
+          <td>
+           <div class="action-btns"><button class="action-btn action-edit edit-student" data-id="20210003">Edit</button> <button class="action-btn action-delete delete-student" data-id="20210003">Remove</button>
+           </div></td>
+         </tr>
+         <tr>
+          <td>20210004</td>
+          <td>Amina Messaoudi</td>
+          <td>amina.messaoudi@univ.dz</td>
+          <td>L3 - Group A</td>
+          <td>
+           <div class="action-btns"><button class="action-btn action-edit edit-student" data-id="20210004">Edit</button> <button class="action-btn action-delete delete-student" data-id="20210004">Remove</button>
+           </div></td>
+         </tr>
+        </tbody>
+       </table>
+      </div><button class="neo-btn" id="export-students"><span>Export Student Database</span></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            system_title: "NEXUS PORTAL",
+            university_name: "QUANTUM UNIVERSITY",
+            portal_tagline: "Advanced Learning Infrastructure",
+            background_color: "#0a0f1f",
+            surface_color: "#0f1428",
+            text_color: "#e0e7ff",
+            primary_action_color: "#00ffff",
+            secondary_action_color: "#8a2be2",
+            font_family: "Inter Tight",
+            font_size: 14
+        };
+
+        async function onConfigChange(config) {
+            const systemTitle = config.system_title || defaultConfig.system_title;
+            const universityName = config.university_name || defaultConfig.university_name;
+            const portalTagline = config.portal_tagline || defaultConfig.portal_tagline;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+
+            $('#system-title').text(systemTitle);
+            $('#university-name').text(universityName);
+            $('#portal-tagline').text(portalTagline);
+
+            const fontStack = `${fontFamily}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+            $('body').css('font-family', fontStack);
+            $('h1').css('font-size', `${fontSize * 2.71}px`);
+            $('h2').css('font-size', `${fontSize * 1.71}px`);
+            $('.session-title').css('font-size', `${fontSize * 1.29}px`);
+            $('body, p, td, input, select, textarea').css('font-size', `${fontSize}px`);
+            $('.neo-tab').css('font-size', `${fontSize * 0.93}px`);
+
+            $('body').css('background-color', backgroundColor);
+            $('.neo-card, .neo-header').css('background', `linear-gradient(135deg, ${surfaceColor} 0%, ${surfaceColor} 100%)`);
+            $('h1, h2, .session-title, td').css('color', textColor);
+            $('.neo-btn').css({
+                'border-color': primaryActionColor,
+                'color': primaryActionColor
+            });
+            $('.session-action').css({
+                'border-color': primaryActionColor,
+                'color': primaryActionColor
+            });
+            $('.holo-stat.cyan').css('border-color', primaryActionColor);
+            $('.holo-stat.violet').css('border-color', secondaryActionColor);
+        }
+
+        $(document).ready(function() {
+            // Initialize SDK
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig: defaultConfig,
+                    onConfigChange: onConfigChange,
+                    mapToCapabilities: function(config) {
+                        return {
+                            recolorables: [
+                                {
+                                    get: () => config.background_color || defaultConfig.background_color,
+                                    set: (value) => {
+                                        config.background_color = value;
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.surface_color || defaultConfig.surface_color,
+                                    set: (value) => {
+                                        config.surface_color = value;
+                                        window.elementSdk.setConfig({ surface_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.text_color || defaultConfig.text_color,
+                                    set: (value) => {
+                                        config.text_color = value;
+                                        window.elementSdk.setConfig({ text_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                                    set: (value) => {
+                                        config.primary_action_color = value;
+                                        window.elementSdk.setConfig({ primary_action_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                                    set: (value) => {
+                                        config.secondary_action_color = value;
+                                        window.elementSdk.setConfig({ secondary_action_color: value });
+                                    }
+                                }
+                            ],
+                            borderables: [],
+                            fontEditable: {
+                                get: () => config.font_family || defaultConfig.font_family,
+                                set: (value) => {
+                                    config.font_family = value;
+                                    window.elementSdk.setConfig({ font_family: value });
+                                }
+                            },
+                            fontSizeable: {
+                                get: () => config.font_size || defaultConfig.font_size,
+                                set: (value) => {
+                                    config.font_size = value;
+                                    window.elementSdk.setConfig({ font_size: value });
+                                }
+                            }
+                        };
+                    },
+                    mapToEditPanelValues: function(config) {
+                        return new Map([
+                            ["system_title", config.system_title || defaultConfig.system_title],
+                            ["university_name", config.university_name || defaultConfig.university_name],
+                            ["portal_tagline", config.portal_tagline || defaultConfig.portal_tagline]
+                        ]);
+                    }
+                });
+            }
+
+            // Role Selection
+            $('#role-select').on('change', function() {
+                const role = $(this).val();
+                $('#professor-section, #student-section, #admin-section').addClass('hidden');
+                $('#role-selector').addClass('hidden');
+                
+                if (role === 'professor') {
+                    $('#professor-section').removeClass('hidden');
+                    $('#user-name').text('DR. MOHAMED BOUTABA');
+                    $('#user-role').text('Professor');
+                } else if (role === 'student') {
+                    $('#student-section').removeClass('hidden');
+                    $('#user-name').text('AHMED BENALI');
+                    $('#user-role').text('Student');
+                } else if (role === 'admin') {
+                    $('#admin-section').removeClass('hidden');
+                    $('#user-name').text('SYSTEM ADMIN');
+                    $('#user-role').text('Administrator');
+                }
+            });
+
+            // Navigation
+            $('.neo-tab').on('click', function() {
+                const page = $(this).data('page');
+                $(this).siblings().removeClass('active');
+                $(this).addClass('active');
+                
+                $(this).closest('div[id$="-section"]').find('.page-content').addClass('hidden');
+                $(`#${page}`).removeClass('hidden');
+            });
+
+            // Professor: Open Session
+            $(document).on('click', '.session-card .session-action', function() {
+                $('.neo-tab[data-page="prof-mark"]').click();
+            });
+
+            // Professor: Mark Attendance
+            $('.attendance-toggles button').on('click', function() {
+                const studentId = $(this).data('student');
+                $(this).siblings().removeClass('selected');
+                $(this).addClass('selected');
+            });
+
+            $('#save-attendance').on('click', function() {
+                const message = $('<div class="neo-message message-success">✓ ATTENDANCE MATRIX SAVED SUCCESSFULLY</div>');
+                $('#prof-mark .neo-card').prepend(message);
+                setTimeout(() => message.fadeOut(), 3000);
+            });
+
+            // Student: View Course
+            $('#courses-list .session-action, #student-home .session-action').on('click', function() {
+                $('.neo-tab[data-page="student-attendance"]').click();
+            });
+
+            // Student: Justify
+            $(document).on('click', '.justify-btn', function() {
+                $('#justification-form').removeClass('hidden');
+                $('html, body').animate({
+                    scrollTop: $('#justification-form').offset().top - 100
+                }, 500);
+            });
+
+            $('#cancel-justification').on('click', function() {
+                $('#justification-form').addClass('hidden');
+            });
+
+            $('#submit-justification').on('click', function() {
+                const reason = $('#justify-reason').val();
+                if (!reason) {
+                    const message = $('<div class="neo-message message-error">✗ REASON REQUIRED</div>');
+                    $('#justification-form').prepend(message);
+                    setTimeout(() => message.fadeOut(), 3000);
+                    return;
+                }
+
+                const message = $('<div class="neo-message message-success">✓ JUSTIFICATION SUBMITTED FOR REVIEW</div>');
+                $('#justification-form').prepend(message);
+                $('#justify-reason').val('');
+                setTimeout(() => {
+                    message.fadeOut();
+                    $('#justification-form').addClass('hidden');
+                }, 3000);
+            });
+
+            // File uploads
+            $('.neo-upload-zone').on('click', function() {
+                $(this).find('input[type="file"]').click();
+            });
+
+            $('input[type="file"]').on('change', function() {
+                const fileName = $(this).val().split('\\').pop();
+                if (fileName) {
+                    $(this).siblings('.upload-text').text(`✓ ${fileName}`);
+                }
+            });
+
+            // Admin: Add Student
+            $('#add-student-btn').on('click', function() {
+                $('#add-student-form').removeClass('hidden');
+            });
+
+            $('#cancel-add-student').on('click', function() {
+                $('#add-student-form').addClass('hidden');
+                $('#student-id, #student-name, #student-email').val('');
+            });
+
+            $('#save-new-student').on('click', function() {
+                const studentId = $('#student-id').val();
+                const studentName = $('#student-name').val();
+                const studentEmail = $('#student-email').val();
+                const studentGroup = $('#student-group').val();
+
+                if (!studentId || !studentName || !studentEmail) {
+                    const message = $('<div class="neo-message message-error">✗ ALL FIELDS REQUIRED</div>');
+                    $('#add-student-form').prepend(message);
+                    setTimeout(() => message.fadeOut(), 3000);
+                    return;
+                }
+
+                const newRow = `
+                    <tr>
+                        <td>${studentId}</td>
+                        <td>${studentName}</td>
+                        <td>${studentEmail}</td>
+                        <td>${studentGroup}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn action-edit edit-student" data-id="${studentId}">Edit</button>
+                                <button class="action-btn action-delete delete-student" data-id="${studentId}">Remove</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                $('#students-table-body').append(newRow);
+
+                const message = $('<div class="neo-message message-success">✓ STUDENT REGISTERED SUCCESSFULLY</div>');
+                $('#add-student-form').prepend(message);
+                setTimeout(() => {
+                    message.fadeOut();
+                    $('#add-student-form').addClass('hidden');
+                    $('#student-id, #student-name, #student-email').val('');
+                }, 2000);
+            });
+
+            // Admin: Delete Student
+            $(document).on('click', '.delete-student', function() {
+                const $row = $(this).closest('tr');
+                const $confirmMsg = $('<div class="neo-message message-info" style="display:inline-block; margin-left:10px; padding:8px 12px; font-size:11px;">CONFIRM DELETE? <button class="action-btn action-delete" style="display:inline; margin:0 5px; padding:4px 8px;">YES</button> <button class="action-btn" style="display:inline; margin:0; padding:4px 8px; border-color: rgba(150,150,170,0.4); color: rgba(200,200,220,0.8);">NO</button></div>');
+                
+                $(this).closest('td').append($confirmMsg);
+                
+                $confirmMsg.find('.action-delete').on('click', () => {
+                    $row.fadeOut(300, function() {
+                        $(this).remove();
+                    });
+                });
+                
+                $confirmMsg.find('button').last().on('click', () => {
+                    $confirmMsg.remove();
+                });
+            });
+
+            // Export buttons
+            $('#export-summary, #export-stats, #export-students').on('click', function() {
+                const message = $('<div class="neo-message message-success">✓ EXPORT INITIATED - DOWNLOAD STARTING</div>');
+                $(this).closest('.neo-card').prepend(message);
+                setTimeout(() => message.fadeOut(), 3000);
+            });
+
+            // Import
+            $('#import-students').on('click', function() {
+                const fileInput = $('#import-file')[0];
+                if (!fileInput.files.length) {
+                    const message = $('<div class="neo-message message-error">✗ NO FILE SELECTED</div>');
+                    $(this).closest('.neo-card').prepend(message);
+                    setTimeout(() => message.fadeOut(), 3000);
+                    return;
+                }
+
+                const message = $('<div class="neo-message message-success">✓ IMPORT SUCCESSFUL - 23 STUDENTS ADDED</div>');
+                $(this).closest('.neo-card').prepend(message);
+                setTimeout(() => message.fadeOut(), 3000);
+            });
+
+            // Logout
+            $('#logout-btn').on('click', function() {
+                $('#professor-section, #student-section, #admin-section').addClass('hidden');
+                $('#role-selector').removeClass('hidden');
+                $('#role-select').val('');
+                $('#user-name').text('SYSTEM');
+                $('#user-role').text('Select Role');
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a3c4b5b5372ba9c',t:'MTc2NDAyMjgzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
